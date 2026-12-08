@@ -67,7 +67,7 @@ menu transition patch initialized; author=VulonLok
 sh ./tools/ci.sh
 ```
 
-CI 检查 `main`、`develop` 的推送和 PR。Nightly 在 Actions 页面手动运行；`develop → main` PR 合并后发布实验版。构建环境、产物和发布规则见[构建说明](docs/build.md)。
+CI 检查 `main` 的推送和面向 `main` 的 PR。Nightly 在 Actions 页面手动运行；推送 `v*` 标签或手动选择已有标签后发布实验版。构建环境、产物和发布规则见[构建说明](docs/build.md)。
 
 ## 许可证
 

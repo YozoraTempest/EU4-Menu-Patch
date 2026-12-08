@@ -58,13 +58,13 @@ SHA256SUMS.txt
 
 | 工作流 | 触发 | 行为 |
 | --- | --- | --- |
-| CI | 向 `main`、`develop` 推送或提交 PR | 构建、检查和打包；产物保留 14 天 |
-| Nightly | Actions 页面手动运行 | 构建 `develop` 的指定提交并发布预发布；产物保留 30 天 |
-| Release | 同仓库的 `develop → main` PR 合并 | 构建准确的合并提交并发布实验版；产物保留 30 天 |
+| CI | 向 `main` 推送或提交面向 `main` 的 PR | 构建、检查和打包；产物保留 14 天 |
+| Nightly | Actions 页面手动运行 | 构建 `main` 的指定提交并发布预发布；产物保留 30 天 |
+| Release | 推送 `v*` 标签，或在 Actions 页面手动选择已有标签 | 校验标签、`main` 历史与版本说明，构建并发布实验版；产物保留 30 天 |
 
-Nightly 的 `commit` 留空时使用当前 `develop`；填写时只接受属于 `develop` 历史的 7–40 位提交 SHA。Nightly 标签包含北京时间日期和提交短哈希，例如 `v0.1.2-nightly-20261005-a1b2c3d`。
+Nightly 的 `commit` 留空时使用当前 `main`；填写时只接受属于 `main` 历史的 7–40 位提交 SHA。Nightly 标签包含北京时间日期和提交短哈希，例如 `v0.1.2-nightly-20261005-a1b2c3d`。
 
-版本发布标签为 `v<VERSION>-experimental`。准备发布时，在 `develop` 更新 `VERSION` 和 `CHANGELOG.md`，检查通过后通过 PR 合并到 `main`。当前两个发布渠道都标记为 Pre-release，不设置为 Latest。
+版本发布标签为 `v<VERSION>-experimental`。准备发布时，在 `main` 更新 `VERSION` 和 `CHANGELOG.md`，检查通过后推送与版本一致的标签，或在 Actions 页面手动选择已有标签。发布工作流会校验标签对应提交属于 `main` 历史，并且 `CHANGELOG.md` 包含该版本说明。当前两个发布渠道都标记为 Pre-release，不设置为 Latest。
 
 发布先检查标签、版本和提交，再创建草稿、上传 ZIP 与校验文件，核对 GitHub 资产摘要后公开。重跑完整发布会跳过；未完成的草稿可以继续上传，已公开资产不覆盖。发布工作流使用内置 `GITHUB_TOKEN` 的 `contents: write` 权限；普通 CI 只有读取权限。
 

@@ -1,9 +1,14 @@
 name: Release
 
 on:
-  pull_request:
-    branches: [main]
-    types: [closed]
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing v* tag to build and publish
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -14,10 +19,6 @@ concurrency:
 
 jobs:
   release:
-    if: >-
-      github.event.pull_request.merged == true &&
-      github.event.pull_request.head.ref == 'develop' &&
-      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: windows-2022
     timeout-minutes: 30
     permissions:
@@ -28,12 +29,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
           persist-credentials: false
-      - name: Check release version
+      - name: Check release tag, source and version
         id: preflight
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: sh ./tools/publish-release.sh --channel Release --check-only
       - name: Build, test and package
         if: steps.preflight.outputs.skip != 'true'
@@ -56,4 +59,5 @@ jobs:
         if: steps.preflight.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: sh ./tools/publish-release.sh --channel Release
