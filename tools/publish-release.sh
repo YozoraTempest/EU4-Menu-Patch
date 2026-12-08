@@ -11,6 +11,14 @@ changes=$(git status --porcelain)
 [ -z "$changes" ] || fail 'Commit source changes before publishing.'
 pwsh -NoProfile -File ./tools/release-info.ps1 -Channel "$channel" -BuildDate "$build_date" -WriteNotes
 
+if [ -n "${RELEASE_TAG:-}" ]; then
+    [ "$RELEASE_TAG" = "$tag" ] || fail "Release tag must be $tag for VERSION $version."
+fi
+if [ "$channel" = Release ]; then
+    git merge-base --is-ancestor "$source_commit" origin/main ||
+        fail 'Release source commit must be in the main branch history.'
+fi
+
 github_value() {
     if gh api "repos/$repo/$1" --jq "$2" > build/github-value.txt 2> build/github-error.txt; then
         tr -d '\r' < build/github-value.txt
